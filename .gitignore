@@ -1,6 +1,6 @@
 *.onnx*
 *.wav
 .venv
-build
+build/*
 dist
 *.spec

@@ -1,5 +1,5 @@
 @echo off
-SET VERSION=1.0
+SET VERSION=2.0
 .\.venv\Scripts\activate
 pip3 install pyinstaller
 pyinstaller main.py -n Discord-TTS --onefile -w --noconfirm --collect-all piper

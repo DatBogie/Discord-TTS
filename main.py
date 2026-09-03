@@ -1,19 +1,20 @@
-import wave, threading, sys, yaml, os, subprocess, webbrowser, pathlib
+import threading, sys, yaml, os, re, shutil
 from pynput import keyboard
 from pynput.keyboard import Key
-from piper import PiperVoice
-from PySide6.QtWidgets import QApplication, QSystemTrayIcon, QMenu, QInputDialog, QWidget, QMessageBox, QDialog, QComboBox, QVBoxLayout, QDialogButtonBox, QLabel
-from PySide6.QtGui import QAction, QIcon
-from PySide6.QtCore import QObject, Signal
+import soundfile
+from pykokoro.pipeline import KokoroPipeline, PipelineConfig
+from PySide6.QtWidgets import QApplication, QSystemTrayIcon, QMenu, QInputDialog, QWidget, QDialog, QMessageBox, QErrorMessage, QComboBox, QVBoxLayout, QDialogButtonBox, QLabel
+from PySide6.QtGui import QAction, QIcon, QDesktopServices
+from PySide6.QtCore import QObject, Signal, QTimer
 
 if getattr(sys,"frozen",False):
     DATA_PATH = os.path.dirname(sys.executable)
 else:
     DATA_PATH = os.path.dirname(os.path.abspath(__file__))
 
-print(DATA_PATH)
-
 CONF_PATH = os.path.join(DATA_PATH,"config.yaml")
+
+VOICES = ["af_heart", "af_bella", "af_nicole", "af_aoede", "af_kore", "af_sarah", "af_nova", "af_sky", "af_alloy", "af_jessica", "af_river", "am_michael", "am_fenrir", "am_puck", "am_echo", "am_eric", "am_liam", "am_onyx", "am_santa", "am_adam", "bf_emma", "bf_isabella", "bf_alice", "bf_lily", "bm_george", "bm_fable", "bm_lewis", "bm_daniel", "ef_dora", "em_alex", "em_santa", "ff_siwis", "hf_alpha", "hf_beta", "hm_omega", "hm_psi", "if_sara", "im_nicola", "jf_alpha", "jf_gongitsune", "jf_nezumi", "jf_tebukuro", "jm_kumo", "pf_dora", "pm_alex", "pm_santa", "zf_xiaobei", "zf_xiaoni", "zf_xiaoxiao", "zf_xiaoyi", "zm_yunjian", "zm_yunxi", "zm_yunxia", "zm_yunyang"]
 
 def write_def_conf():
     global conf
@@ -37,7 +38,7 @@ Soundboard Hotkey:
 
 # Set this to the same as it is at the end of line 5 in `setup.sh`/`setup.bat`.
 # Don't change it if you didn't change it the setup script.
-TTS Voice: en_US-amy-medium""")
+TTS Voice:"""+VOICES[0])
     conf = {}
 
 if not os.path.exists(CONF_PATH):
@@ -59,21 +60,21 @@ SOUNDBOARD_HOTKEY = conf.get("Soundboard Hotkey") or [
     "alt_r"
 ]
 SOUNDBOARD_HOTKEY = SOUNDBOARD_HOTKEY.copy()
-TTS_VOICE = conf.get("TTS Voice") or "en_US-amy-medium"
+TTS_VOICE = conf.get("TTS Voice") or VOICES[0]
 
 for i, k in enumerate(SOUNDBOARD_HOTKEY):
     SOUNDBOARD_HOTKEY[i] = getattr(Key,k,k)
 
 class Bridge(QObject):
     trigger = Signal()
-    dl = Signal()
     switch = Signal()
 
 class ComboInputDialog(QDialog):
-    def __init__(self, items:list[str], title:str, label:str, parent=None):
+    def __init__(self, items:list[str], title:str, label:str, parent=None, selected:str=None):
         super().__init__(parent)
         self.setWindowTitle(title)
         self.selected = None
+        if not selected: selected = items[0]
         
         layout = QVBoxLayout(self)
         
@@ -82,6 +83,7 @@ class ComboInputDialog(QDialog):
         self.combo = QComboBox()
         self.combo.addItems(items)
         layout.addWidget(self.combo)
+        self.combo.setCurrentText(selected)
         
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
         buttons.accepted.connect(self.accept)
@@ -98,40 +100,25 @@ voice = None
 def upd_voice(t:str):
     global TTS_VOICE, voice
     TTS_VOICE = t
-    voice = PiperVoice.load(os.path.join(DATA_PATH,f"{TTS_VOICE}.onnx"))
+    voice = KokoroPipeline(PipelineConfig(voice=t))
     conf["TTS Voice"] = t
     with open(CONF_PATH,"w") as f:
         yaml.safe_dump(conf,f)
 
-def get_voice(t:str=None):
-    if not t:
-        t, r = QInputDialog.getText(win,"Discord-TTS","Enter voice name (<language>-<name>-<low/medium/high>):")
-        if not r: return
-    exists = os.path.exists(os.path.join(DATA_PATH,f"{t}.onnx"))
-    if not exists:
-        if not os.path.exists(os.path.join(DATA_PATH,".venv")):
-            if sys.platform != "win32":
-                subprocess.call(f"cd {os.path.abspath(DATA_PATH)} && python3 -m venv .venv && . .venv/bin/activate && pip3 install piper-tts", shell=True)
-            else:
-                subprocess.call(f"cd {os.path.abspath(DATA_PATH)} && python -m venv .venv && call .venv\\Scripts\\activate.bat && pip3 install piper-tts", shell=True)
-    if exists or (subprocess.call(f"cd {os.path.abspath(DATA_PATH)} && . .venv/bin/activate && python3 -m piper.download_voices {t}", shell=True) if sys.platform != "win32" else subprocess.call(f"cd {os.path.abspath(DATA_PATH)} && call .venv\\Scripts\\activate.bat && python -m piper.download_voices {t}", shell=True)) == 0:
-        upd_voice(t)
-        QMessageBox.information(win,"Discord-TTS",f"Successfully installed {t}!")
-
-
 app = QApplication(sys.argv)
 app.setQuitOnLastWindowClosed(False)
+APP_ICON = QIcon(os.path.join(DATA_PATH,"Discord-TTS-tray.png"))
+app.setWindowIcon(APP_ICON)
 bridge = Bridge()
 win = QWidget()
 win.hide()
-tray = QSystemTrayIcon(QIcon(os.path.join(DATA_PATH,"Discord-TTS-tray.png")),parent=app)
+tray = QSystemTrayIcon(APP_ICON,parent=app)
 menu = QMenu("Discord-TTS")
-if not os.path.exists(os.path.join(DATA_PATH,f"{TTS_VOICE}.onnx")):
-    get_voice(TTS_VOICE)
-else:
-    voice = PiperVoice.load(os.path.join(DATA_PATH,f"{TTS_VOICE}.onnx"))
+voice = KokoroPipeline(PipelineConfig(voice=TTS_VOICE))
 kb = keyboard.Controller()
 debounce = False
+
+warming_popup = QMessageBox(QMessageBox.Icon.Information,"Discord-TTS","",QMessageBox.StandardButton.NoButton)
 
 def press_hotkey(l:list[Key]):
     for x in l:
@@ -143,27 +130,39 @@ def rdb():
     global debounce
     debounce = False
 
+def sanitize_filename(name:str,replace:str="_") -> str:
+    name = re.sub(r'[<>:"/\\|?*\x00-\x1F]',replace,name.lower()).rstrip(" .")
+    if name in {"",".",".."}: name = replace
+    return name
+
 def run():
     try:
         t,r = QInputDialog.getText(win,"Discord-TTS","Text to speak:")
+        if not os.path.exists(os.path.join(DATA_PATH,"tts_cache")):
+            os.mkdir(os.path.join(DATA_PATH,"tts_cache"))
         if r and t != "":
-            with wave.open(os.path.join(DATA_PATH,"output.wav"),"wb") as wav_file:
-                voice.synthesize_wav(t,wav_file)
-            press_hotkey(SOUNDBOARD_HOTKEY)
-    except:pass
+            file_name = f"{sanitize_filename(f"{TTS_VOICE}_{t}")}.wav"
+            file_path = os.path.join(DATA_PATH,"tts_cache",file_name)
+            if not os.path.exists(file_path):
+                print("Generating...")
+                result = voice.run(t)
+                print("Done!")
+                soundfile.write(file_path, result.audio, result.sample_rate)
+            else:
+                print("Loading from cache...")
+            shutil.copy2(file_path,os.path.join(DATA_PATH,"output.wav"))
+            QTimer.singleShot(1,lambda: press_hotkey(SOUNDBOARD_HOTKEY))
+    except Exception as e:
+        QErrorMessage(app).showMessage(str(e))
     threading.Timer(.2,rdb).start()
 
 def sw_voice():
-    voices = []
-    for f in pathlib.Path(DATA_PATH).iterdir():
-        if not f.name.endswith(".onnx"): continue
-        voices.append(f.name[:f.name.find(".onnx")])
-    t, r = ComboInputDialog(voices,"Discord-TTS","Select a voice:",win).getSelected()
+    t, r = ComboInputDialog(VOICES,"Discord-TTS","Select a voice:",win,TTS_VOICE).getSelected()
     if not r: return
     upd_voice(t)
+    warmup()
 
 bridge.trigger.connect(run)
-bridge.dl.connect(get_voice)
 bridge.switch.connect(sw_voice)
 
 def prompt():
@@ -173,18 +172,20 @@ def prompt():
     bridge.trigger.emit()
 
 def open_conf():
-    if sys.platform == "darwin":
-        subprocess.run(["open",CONF_PATH])
-    elif sys.platform == "win32":
-        os.startfile(CONF_PATH)
-    else:
-        subprocess.run(["xdg-open",CONF_PATH])
-
-def dl_voice():
-    bridge.dl.emit()
+    QDesktopServices.openUrl(CONF_PATH)
 
 def switch_voice():
     bridge.switch.emit()
+
+def clear_cache():
+    print("Clearing cache...")
+    if not os.path.exists(os.path.join(DATA_PATH,"tts_cache")):
+        return QMessageBox.critical(app,"Discord-TTS","TTS Cache doesn't yet exist!",QMessageBox.StandardButton.Abort)
+    try:
+        shutil.rmtree(os.path.join(DATA_PATH,"tts_cache"))
+        QMessageBox.information(app,"Discord-TTS","Successfully cleared TTS Cache!")
+    except Exception as e:
+        QErrorMessage.showMessage(str(e))
 
 def stop():
     global kb
@@ -199,15 +200,13 @@ menu_prompt = QAction("Speak...")
 menu_prompt.triggered.connect(prompt)
 menu_conf = QAction("Open Config")
 menu_conf.triggered.connect(open_conf)
-menu_dl = QAction("Download Voice...")
-menu_dl.triggered.connect(dl_voice)
-menu_vlist = QAction("Open Voice List")
-menu_vlist.triggered.connect(lambda: webbrowser.open("https://github.com/rhasspy/piper/blob/master/VOICES.md"))
 menu_switch = QAction("Switch Voice...")
 menu_switch.triggered.connect(switch_voice)
+menu_clear_cache = QAction("Clear TTS Cache")
+menu_clear_cache.triggered.connect(clear_cache)
 menu_quit = QAction("Quit")
 menu_quit.triggered.connect(stop)
-menu.addActions([menu_prompt,menu_switch,menu_dl,menu_vlist,menu_conf,menu_quit])
+menu.addActions([menu_prompt,menu_switch,menu_conf,menu_quit])
 
 tray.setContextMenu(menu)
 tray.show()
@@ -224,5 +223,19 @@ def main():
 
 thread = threading.Thread(target=main, daemon=True)
 thread.start()
+
+def warmup():
+    warming_popup.setStandardButtons(QMessageBox.StandardButton.NoButton)
+    warming_popup.setText("Preparing TTS Engine...")
+    warming_popup.show()
+    def warmup2():
+        voice.run("Hi.") # Warm-up voice
+        warming_popup.hide()
+        warming_popup.setStandardButtons(QMessageBox.StandardButton.Ok)
+        warming_popup.setText("Finished preparing TTS engine!")
+        warming_popup.show()
+    QTimer.singleShot(100,warmup2)
+
+QTimer.singleShot(100,warmup)
 
 sys.exit(app.exec())
