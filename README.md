@@ -3,7 +3,7 @@
 A simple python script that allows you to use TTS in a Discord (or other app's) VC via Soundux (or any other soundboard program that allows setting custom shortcuts).
 
 > [!Warning]
-> While this program was designed to be cross-platform, it has only been tested on Linux (specifically Arch w/ KDE Plasma 6.5.5).  
+> While this program was designed to be cross-platform, it has only been tested on Linux (specifically Arch w/ KDE Plasma 6.7.4).  
 > Please [report any issues](https://github.com/DatBogie/Discord-TTS/issues) you encounter, especially on those other OSes!
 
 ## Requirements
@@ -18,7 +18,9 @@ A simple python script that allows you to use TTS in a Discord (or other app's) 
 ## Installation/Setup
 
 > [!Important]
-> Ensure you have all of the necessary dependancies before following this guide!
+> Ensure you have all of the necessary dependancies before following this guide!  
+> Additionally, **pre-compiled binaries are not available for v2.0 at this time.**  
+> *Please just run it from source, as compilation produces non-functional binaries for whatever reason at the moment.*
 
 ### Pre-compiled Binaries
 
@@ -98,7 +100,10 @@ This program includes the following technologies (bundled with pre-compiled bina
 
 | Name       | License                                                                                                                                                                            | PyPI                                            | Repository                                                           | Function            |
 | -          | -                                                                                                                                                                                  | -                                               | -                                                                    | -                   |
-| Piper-TTS  | [GPLv3](https://raw.githubusercontent.com/OHF-Voice/piper1-gpl/refs/heads/main/COPYING)                                                                                            | [pypi.org](https://pypi.org/project/piper-tts/) | [github.com](https://github.com/OHF-Voice/piper1-gpl)                | TTS Generation      |
+| PyKokoro   | [Apache-2.0](https://raw.githubusercontent.com/buchwandler/pykokoro/refs/heads/main/LICENSE)                                                                                       | [pypi.org](https://pypi.org/project/pykokoro/)  | [github.com](https://github.com/buchwandler/pykokoro)                | TTS Generation      |
 | PySide6    | [LGPLv3](https://code.qt.io/cgit/pyside/pyside-setup.git/plain/LICENSES/GPL-3.0-only.txt)/[GPLv3](https://code.qt.io/cgit/pyside/pyside-setup.git/plain/LICENSES/GPL-3.0-only.txt) | [pypi.org](https://pypi.org/project/PySide6/)   | [code.qt.io](https://code.qt.io/cgit/pyside/pyside-setup.git/about/) | GUI/Tray Icon       |
 | pynput     | [LGPLv3](https://raw.githubusercontent.com/moses-palmer/pynput/refs/heads/master/COPYING.LGPL)                                                                                     | [pypi.org](https://pypi.org/project/pynput/)    | [github.com](https://github.com/moses-palmer/pynput)                 | Keyboard Handler    |
 | PyYAML     | [MIT](https://raw.githubusercontent.com/yaml/pyyaml/refs/heads/main/LICENSE)                                                                                                       | [pypi.org](https://pypi.org/project/PyYAML/)    | [github.com](https://github.com/yaml/pyyaml)                         | YAML Parser         |
+| Piper-TTS\*| [GPLv3](https://raw.githubusercontent.com/OHF-Voice/piper1-gpl/refs/heads/main/COPYING)                                                                                            | [pypi.org](https://pypi.org/project/piper-tts/) | [github.com](https://github.com/OHF-Voice/piper1-gpl)                | TTS Generation      |
+
+<sub><i>\*Piper-TTS is no longer used as of v2.0+, as [Kokoro](https://github.com/hexgrad/kokoro) is used instead. While Piper-TTS is a bit faster, Kokoro's overall quality is much better.</i></sub>
