@@ -1,10 +1,10 @@
-import threading, sys, yaml, os, re, shutil, logging
+import threading, sys, yaml, os, re, shutil, logging, subprocess
 from pynput import keyboard
 from pynput.keyboard import Key
 import soundfile
 from pykokoro import KokoroSynthesizer, SynthesisConfig
 from PySide6.QtWidgets import QApplication, QSystemTrayIcon, QMenu, QInputDialog, QWidget, QDialog, QMessageBox, QErrorMessage, QComboBox, QVBoxLayout, QDialogButtonBox, QLabel
-from PySide6.QtGui import QAction, QIcon, QDesktopServices
+from PySide6.QtGui import QAction, QIcon
 from PySide6.QtCore import QObject, Signal, QTimer
 
 if getattr(sys,"frozen",False):
@@ -17,9 +17,20 @@ LOG_PATH = os.path.join(DATA_PATH,"discord-tts.log")
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s", filename=LOG_PATH, filemode="a", encoding="utf-8")
 
-logging.info("="*40)
+logging.info(f"{"="*20} New Instance {"="*20}")
 
 VOICES = ["af_heart", "af_bella", "af_nicole", "af_aoede", "af_kore", "af_sarah", "af_nova", "af_sky", "af_alloy", "af_jessica", "af_river", "am_michael", "am_fenrir", "am_puck", "am_echo", "am_eric", "am_liam", "am_onyx", "am_santa", "am_adam", "bf_emma", "bf_isabella", "bf_alice", "bf_lily", "bm_george", "bm_fable", "bm_lewis", "bm_daniel", "ef_dora", "em_alex", "em_santa", "ff_siwis", "hf_alpha", "hf_beta", "hm_omega", "hm_psi", "if_sara", "im_nicola", "jf_alpha", "jf_gongitsune", "jf_nezumi", "jf_tebukuro", "jm_kumo", "pf_dora", "pm_alex", "pm_santa", "zf_xiaobei", "zf_xiaoni", "zf_xiaoxiao", "zf_xiaoyi", "zm_yunjian", "zm_yunxi", "zm_yunxia", "zm_yunyang"]
+
+def open_in_def_app(path:str):
+    if sys.platform == "win32":
+        os.startfile(path)
+    else:
+        env = os.environ.copy()
+        if "LD_LIBRARY_PATH_ORIG" in env:
+            env["LD_LIBRARY_PATH"] = env["LD_LIBRARY_PATH_ORIG"]
+        else:
+            env.pop("LD_LIBRARY_PATH", None)
+        subprocess.Popen(["open",path] if sys.platform == "darwin" else ["xdg-open",path],env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,start_new_session=True)
 
 def write_def_conf():
     global conf
@@ -185,7 +196,10 @@ def prompt():
     bridge.trigger.emit()
 
 def open_conf():
-    QDesktopServices.openUrl(CONF_PATH)
+    open_in_def_app(CONF_PATH)
+
+def open_log():
+    open_in_def_app(LOG_PATH)
 
 def switch_voice():
     bridge.switch.emit()
@@ -218,6 +232,8 @@ menu_prompt = QAction("Speak...")
 menu_prompt.triggered.connect(prompt)
 menu_conf = QAction("Open Config")
 menu_conf.triggered.connect(open_conf)
+menu_log = QAction("Open Log")
+menu_log.triggered.connect(open_log)
 menu_switch = QAction("Switch Voice...")
 menu_switch.triggered.connect(switch_voice)
 menu_clear_cache = QAction("Clear TTS Cache")
