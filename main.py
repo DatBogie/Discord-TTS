@@ -1,4 +1,4 @@
-import threading, sys, yaml, os, re, shutil
+import threading, sys, yaml, os, re, shutil, logging
 from pynput import keyboard
 from pynput.keyboard import Key
 import soundfile
@@ -13,6 +13,11 @@ else:
     DATA_PATH = os.path.dirname(os.path.abspath(__file__))
 
 CONF_PATH = os.path.join(DATA_PATH,"config.yaml")
+LOG_PATH = os.path.join(DATA_PATH,"discord-tts.log")
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s", filename=LOG_PATH, filemode="a", encoding="utf-8")
+
+logging.info("="*40)
 
 VOICES = ["af_heart", "af_bella", "af_nicole", "af_aoede", "af_kore", "af_sarah", "af_nova", "af_sky", "af_alloy", "af_jessica", "af_river", "am_michael", "am_fenrir", "am_puck", "am_echo", "am_eric", "am_liam", "am_onyx", "am_santa", "am_adam", "bf_emma", "bf_isabella", "bf_alice", "bf_lily", "bm_george", "bm_fable", "bm_lewis", "bm_daniel", "ef_dora", "em_alex", "em_santa", "ff_siwis", "hf_alpha", "hf_beta", "hm_omega", "hm_psi", "if_sara", "im_nicola", "jf_alpha", "jf_gongitsune", "jf_nezumi", "jf_tebukuro", "jm_kumo", "pf_dora", "pm_alex", "pm_santa", "zf_xiaobei", "zf_xiaoni", "zf_xiaoxiao", "zf_xiaoyi", "zm_yunjian", "zm_yunxi", "zm_yunxia", "zm_yunyang"]
 
@@ -145,14 +150,22 @@ def run():
             file_path = os.path.join(DATA_PATH,"tts_cache",file_name)
             if not os.path.exists(file_path):
                 print("Generating...")
+                logging.info(f"Synthesizing audio file from voice {TTS_VOICE}...")
                 result = voice.synthesize_text(t, language="en-us")
                 print("Done!")
+                logging.info("Done synthesizing audio!")
                 soundfile.write(file_path, result.audio, result.sample_rate)
             else:
                 print("Loading from cache...")
+                logging.info("Loading from cache...")
+            logging.info(f"Copying file to {os.path.join(DATA_PATH,"output.wav")}...")
             shutil.copy2(file_path,os.path.join(DATA_PATH,"output.wav"))
+            logging.info("Done copying file!")
+            logging.info("Playing audio...")
             QTimer.singleShot(1,lambda: press_hotkey(SOUNDBOARD_HOTKEY))
+            logging.info("Executed play hotkey.")
     except Exception as e:
+        logging.error(str(e))
         QErrorMessage.showMessage(str(e))
     threading.Timer(.2,rdb).start()
 
@@ -179,12 +192,17 @@ def switch_voice():
 
 def clear_cache():
     print("Clearing cache...")
+    logging.info("Clearing cache...")
     if not os.path.exists(os.path.join(DATA_PATH,"tts_cache")):
-        return QMessageBox.critical(app,"Discord-TTS","TTS Cache doesn't yet exist!",QMessageBox.StandardButton.Abort)
+        logging.error("TTS Cache does not yet exist!")
+        QMessageBox.critical(app,"Discord-TTS","TTS Cache does not yet exist!",QMessageBox.StandardButton.Abort)
+        return
     try:
         shutil.rmtree(os.path.join(DATA_PATH,"tts_cache"))
+        logging.info("Successfully cleared TTS Cache!")
         QMessageBox.information(app,"Discord-TTS","Successfully cleared TTS Cache!")
     except Exception as e:
+        logging.error(str(e))
         QErrorMessage.showMessage(str(e))
 
 def stop():
@@ -225,11 +243,13 @@ thread = threading.Thread(target=main, daemon=True)
 thread.start()
 
 def warmup():
+    logging.info("[WARMUP] Preparing TTS Engine...")
     warming_popup.setStandardButtons(QMessageBox.StandardButton.NoButton)
     warming_popup.setText("Preparing TTS Engine...")
     warming_popup.show()
     def warmup2():
         voice.synthesize_text("Hi.", language="en-us") # Warm-up voice
+        logging.info("Finished preparing TTS engine!")
         warming_popup.hide()
         warming_popup.setStandardButtons(QMessageBox.StandardButton.Ok)
         warming_popup.setText("Finished preparing TTS engine!")
