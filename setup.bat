@@ -1,4 +1,4 @@
 @echo off
 python -m venv .venv
-.\.venv\Scripts\activate.bat
+call .\.venv\Scripts\activate
 pip3 install -r requirements.txt
