@@ -18,9 +18,7 @@ A simple python script that allows you to use TTS in a Discord (or other app's) 
 ## Installation/Setup
 
 > [!Important]
-> Ensure you have all of the necessary dependancies before following this guide!  
-> Additionally, **pre-compiled binaries are not available for v2.0 at this time.**  
-> *Please just run it from source, as compilation produces non-functional binaries for whatever reason at the moment.*
+> Ensure you have all of the necessary dependancies before following this guide!
 
 ### Pre-compiled Binaries
 
