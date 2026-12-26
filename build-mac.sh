@@ -1,5 +1,5 @@
 #!/bin/sh
-VERSION="1.0"
+VERSION="2.1"
 # shellcheck disable=SC1091
 . ./.venv/bin/activate
 pip3 install pyinstaller

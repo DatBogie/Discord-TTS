@@ -1,5 +1,5 @@
 @echo off
-SET VERSION=2.0
+SET VERSION=2.1
 .\.venv\Scripts\activate
 pip3 install pyinstaller
 pyinstaller main.py -n Discord-TTS --onefile -w --noconfirm --collect-data kokorog2p --collect-data pykokoro --collect-data lexphon --collect-all onnxruntime --collect-all soundfile --collect-all espeakng_loader
