@@ -2,7 +2,7 @@ import threading, sys, yaml, os, re, shutil
 from pynput import keyboard
 from pynput.keyboard import Key
 import soundfile
-from pykokoro.pipeline import KokoroPipeline, PipelineConfig
+from pykokoro import KokoroSynthesizer, SynthesisConfig
 from PySide6.QtWidgets import QApplication, QSystemTrayIcon, QMenu, QInputDialog, QWidget, QDialog, QMessageBox, QErrorMessage, QComboBox, QVBoxLayout, QDialogButtonBox, QLabel
 from PySide6.QtGui import QAction, QIcon, QDesktopServices
 from PySide6.QtCore import QObject, Signal, QTimer
@@ -95,12 +95,12 @@ class ComboInputDialog(QDialog):
             return self.combo.currentText(), True
         return None, False
 
-voice = None
+voice:KokoroSynthesizer = None
 
 def upd_voice(t:str):
     global TTS_VOICE, voice
     TTS_VOICE = t
-    voice = KokoroPipeline(PipelineConfig(voice=t))
+    voice = KokoroSynthesizer(SynthesisConfig(voice=t))
     conf["TTS Voice"] = t
     with open(CONF_PATH,"w") as f:
         yaml.safe_dump(conf,f)
@@ -114,7 +114,7 @@ win = QWidget()
 win.hide()
 tray = QSystemTrayIcon(APP_ICON,parent=app)
 menu = QMenu("Discord-TTS")
-voice = KokoroPipeline(PipelineConfig(voice=TTS_VOICE))
+voice = KokoroSynthesizer(SynthesisConfig(voice=TTS_VOICE))
 kb = keyboard.Controller()
 debounce = False
 
@@ -145,7 +145,7 @@ def run():
             file_path = os.path.join(DATA_PATH,"tts_cache",file_name)
             if not os.path.exists(file_path):
                 print("Generating...")
-                result = voice.run(t)
+                result = voice.synthesize_text(t, language="en-us")
                 print("Done!")
                 soundfile.write(file_path, result.audio, result.sample_rate)
             else:
@@ -229,7 +229,7 @@ def warmup():
     warming_popup.setText("Preparing TTS Engine...")
     warming_popup.show()
     def warmup2():
-        voice.run("Hi.") # Warm-up voice
+        voice.synthesize_text("Hi.", language="en-us") # Warm-up voice
         warming_popup.hide()
         warming_popup.setStandardButtons(QMessageBox.StandardButton.Ok)
         warming_popup.setText("Finished preparing TTS engine!")
