@@ -153,7 +153,7 @@ def run():
             shutil.copy2(file_path,os.path.join(DATA_PATH,"output.wav"))
             QTimer.singleShot(1,lambda: press_hotkey(SOUNDBOARD_HOTKEY))
     except Exception as e:
-        QErrorMessage(app).showMessage(str(e))
+        QErrorMessage.showMessage(str(e))
     threading.Timer(.2,rdb).start()
 
 def sw_voice():
