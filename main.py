@@ -240,7 +240,7 @@ menu_clear_cache = QAction("Clear TTS Cache")
 menu_clear_cache.triggered.connect(clear_cache)
 menu_quit = QAction("Quit")
 menu_quit.triggered.connect(stop)
-menu.addActions([menu_prompt,menu_switch,menu_conf,menu_quit])
+menu.addActions([menu_prompt,menu_switch,menu_conf,menu_log,menu_quit])
 
 tray.setContextMenu(menu)
 tray.show()
