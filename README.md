@@ -13,6 +13,12 @@ A simple python script that allows you to use TTS in a Discord (or other app's) 
 2. Any soundboard program that allows setting custom shortcuts.  
    I personally use/recommend [Soundux](https://soundux.rocks/).
 
+3. [eSpeak NG](https://github.com/espeak-ng/espeak-ng)
+   - **Windows**:
+   ```batch
+   winget install eSpeak-NG.eSpeak-NG
+   ```
+
 \**Only required when building from source.*
 
 ## Installation/Setup
