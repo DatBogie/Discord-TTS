@@ -71,19 +71,11 @@ A simple python script that allows you to use TTS in a Discord (or other app's) 
 
 1. Run the program.
 
-2. Right-click the tray icon and select "Open Voice List." Find the voice you'd like, noting its language (in parenthesis), name, and mode (high/medium/low).
+2. Either press the "Change Voice Hotkey" (default: `CTRL+ALT+V`) or right-click the tray icon and select "Change Voice..."
 
-3. Right-click the tray icon and select "Download Voice..." Type in the voice you'd like to download, in the format `<language>-<name>-<mode>`, and click "OK."
+3. Choose the voice from the dropdown menu and click "OK."  
 
-4. Your new voice is automatically applied!
-
-#### Conviniently Switching Between Already Downloaded Voices
-
-1. Either press the "Change Voice Hotkey" (default: `CTRL+ALT+V`) or right-click the tray icon and select "Change Voice..."
-
-2. Choose the voice from the dropdown menu and click "OK."  
-
-Changing your voice via either method will automatically update the `config.yaml` file.  
+Changing your voice will automatically update the `config.yaml` file.  
 **Note that this will also remove all comments from said file. You can always [view the default config file on GitHub](https://github.com/DatBogie/Discord-TTS/blob/main/config.yaml) for refrence!**
 
 #### Otherwise Configuring This Program
@@ -104,4 +96,4 @@ This program includes the following technologies (bundled with pre-compiled bina
 | PyYAML     | [MIT](https://raw.githubusercontent.com/yaml/pyyaml/refs/heads/main/LICENSE)                                                                                                       | [pypi.org](https://pypi.org/project/PyYAML/)    | [github.com](https://github.com/yaml/pyyaml)                         | YAML Parser         |
 | Piper-TTS\*| [GPLv3](https://raw.githubusercontent.com/OHF-Voice/piper1-gpl/refs/heads/main/COPYING)                                                                                            | [pypi.org](https://pypi.org/project/piper-tts/) | [github.com](https://github.com/OHF-Voice/piper1-gpl)                | TTS Generation      |
 
-<sub><i>\*Piper-TTS is no longer used as of v2.0+, as [Kokoro](https://github.com/hexgrad/kokoro) is used instead. While Piper-TTS is a bit faster, Kokoro's overall quality is much better.</i></sub>
+<sub><i>\*Piper-TTS is no longer used as of v2.0+, as [Kokoro](https://github.com/hexgrad/kokoro) is used instead.</i></sub>
