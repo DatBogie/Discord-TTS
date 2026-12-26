@@ -18,6 +18,8 @@ A simple python script that allows you to use TTS in a Discord (or other app's) 
    ```batch
    winget install eSpeak-NG.eSpeak-NG
    ```
+   - **Other OS**:
+   Install `espeak-ng` via your package manager.
 
 \**Only required when building from source.*
 
