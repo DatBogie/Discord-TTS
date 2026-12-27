@@ -162,7 +162,7 @@ def run():
             output_path = os.path.join(DATA_PATH,"output.wav")
             if len(file_path) > 255:
                 file_path = os.path.join(DATA_PATH,"output.wav")
-            if not os.path.exists(file_path) and file_path != output_path:
+            if not os.path.exists(file_path) or file_path == output_path:
                 print("Generating...")
                 logging.info(f"Synthesizing audio file from voice {TTS_VOICE}...")
                 try:
