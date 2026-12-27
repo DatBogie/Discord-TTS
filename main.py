@@ -165,7 +165,11 @@ def run():
             if not os.path.exists(file_path):
                 print("Generating...")
                 logging.info(f"Synthesizing audio file from voice {TTS_VOICE}...")
-                result = voice.synthesize_text(t, language="en-us")
+                try:
+                    result = voice.synthesize_text(t, language="en-us")
+                except Exception as e:
+                    logging.error(str(e))
+                    QErrorMessage.showMessage(str(e))
                 print("Done!")
                 logging.info("Done synthesizing audio!")
                 soundfile.write(file_path, result.audio, result.sample_rate)
@@ -268,7 +272,11 @@ def warmup():
     warming_popup.setText("Preparing TTS Engine...")
     warming_popup.show()
     def warmup2():
-        voice.synthesize_text("Hi.", language="en-us") # Warm-up voice
+        try:
+            voice.synthesize_text("Hi.", language="en-us") # Warm-up voice
+        except Exception as e:
+            logging.error(str(e))
+            QErrorMessage.showMessage(str(e))
         logging.info("Finished preparing TTS engine!")
         warming_popup.hide()
         warming_popup.setStandardButtons(QMessageBox.StandardButton.Ok)
