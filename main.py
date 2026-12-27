@@ -159,6 +159,9 @@ def run():
         if r and t != "":
             file_name = f"{sanitize_filename(f"{TTS_VOICE}_{t}")}.wav"
             file_path = os.path.join(DATA_PATH,"tts_cache",file_name)
+            output_path = os.path.join(DATA_PATH,"output.wav")
+            if len(file_path) > 255:
+                file_path = os.path.join(DATA_PATH,"output.wav")
             if not os.path.exists(file_path):
                 print("Generating...")
                 logging.info(f"Synthesizing audio file from voice {TTS_VOICE}...")
@@ -169,9 +172,10 @@ def run():
             else:
                 print("Loading from cache...")
                 logging.info("Loading from cache...")
-            logging.info(f"Copying file to {os.path.join(DATA_PATH,"output.wav")}...")
-            shutil.copy2(file_path,os.path.join(DATA_PATH,"output.wav"))
-            logging.info("Done copying file!")
+            if file_path != output_path:
+                logging.info(f"Copying file to {os.path.join(DATA_PATH,"output.wav")}...")
+                shutil.copy2(file_path,output_path)
+                logging.info("Done copying file!")
             logging.info("Playing audio...")
             QTimer.singleShot(1,lambda: press_hotkey(SOUNDBOARD_HOTKEY))
             logging.info("Executed play hotkey.")
